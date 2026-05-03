@@ -21,7 +21,7 @@ import java.util.List;
 public class FollowerService {
 
     private final FollowerRepository followerRepository;
-    private final UserRepository     userRepository;
+    private final UserRepository userRepository;
 
     // -------------------------------------------------------------------------
     // Mutations
@@ -29,7 +29,7 @@ public class FollowerService {
 
     public ResponseCode follow(String followerUsername, String targetUsername) {
         User follower = loadUser(followerUsername);
-        User target   = loadUser(targetUsername);
+        User target = loadUser(targetUsername);
 
         if (follower.getId().equals(target.getId())) {
             throw new IllegalArgumentException("You cannot follow yourself.");
@@ -50,7 +50,7 @@ public class FollowerService {
 
     public ResponseCode unfollow(String followerUsername, String targetUsername) {
         User follower = loadUser(followerUsername);
-        User target   = loadUser(targetUsername);
+        User target = loadUser(targetUsername);
 
         if (!followerRepository.exists(follower.getId(), target.getId())) {
             throw new IllegalStateException("You are not following @" + targetUsername + ".");
@@ -64,7 +64,9 @@ public class FollowerService {
     // Queries
     // -------------------------------------------------------------------------
 
-    /** Users who follow {@code username}. */
+    /**
+     * Users who follow {@code username}.
+     */
     public List<UserResponse> getFollowers(String username) {
         User user = loadUser(username);
         return followerRepository.findByFollowingId(user.getId()).stream()
@@ -73,7 +75,9 @@ public class FollowerService {
                 .toList();
     }
 
-    /** Users that {@code username} is following. */
+    /**
+     * Users that {@code username} is following.
+     */
     public List<UserResponse> getFollowing(String username) {
         User user = loadUser(username);
         return followerRepository.findByFollowerId(user.getId()).stream()
