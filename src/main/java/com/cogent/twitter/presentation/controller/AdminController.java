@@ -7,6 +7,7 @@ import com.cogent.twitter.application.dto.response.UserResponse;
 import com.cogent.twitter.application.service.AdminService;
 import com.cogent.twitter.application.service.TweetService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,13 +27,14 @@ public class AdminController {
     }
 
     @DeleteMapping("/users/{username}")
-    public ResponseCode deactivateUser(@PathVariable String username) {
-        return adminService.deactivateUser(username);
+    @ResponseStatus(value = HttpStatus.ACCEPTED, reason = "USER_DEACTIVATED")
+    public void deactivateUser(@PathVariable String username) {
+        adminService.deactivateUser(username);
     }
 
     @GetMapping("/tweets")
     public PagedResponse<TweetResponse> getAllTweets(
-            @RequestParam(defaultValue = "0")  int page,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return tweetService.getAllTweets(page, size);
     }
