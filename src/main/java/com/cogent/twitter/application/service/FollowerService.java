@@ -1,6 +1,7 @@
 package com.cogent.twitter.application.service;
 
 import com.cogent.twitter.application.dto.response.UserResponse;
+import com.cogent.twitter.application.dto.response.ResponseCode;
 import com.cogent.twitter.domain.model.Follower;
 import com.cogent.twitter.domain.model.User;
 import com.cogent.twitter.domain.repository.FollowerRepository;
@@ -26,7 +27,7 @@ public class FollowerService {
     // Mutations
     // -------------------------------------------------------------------------
 
-    public void follow(String followerUsername, String targetUsername) {
+    public ResponseCode follow(String followerUsername, String targetUsername) {
         User follower = loadUser(followerUsername);
         User target   = loadUser(targetUsername);
 
@@ -43,9 +44,11 @@ public class FollowerService {
                 .followingId(target.getId())
                 .createdAt(LocalDateTime.now())
                 .build());
+
+        return ResponseCode.of("FOLLOW_ADDED");
     }
 
-    public void unfollow(String followerUsername, String targetUsername) {
+    public ResponseCode unfollow(String followerUsername, String targetUsername) {
         User follower = loadUser(followerUsername);
         User target   = loadUser(targetUsername);
 
@@ -54,6 +57,7 @@ public class FollowerService {
         }
 
         followerRepository.delete(follower.getId(), target.getId());
+        return ResponseCode.of("FOLLOW_REMOVED");
     }
 
     // -------------------------------------------------------------------------
@@ -92,15 +96,15 @@ public class FollowerService {
         int followers = followerRepository.findByFollowingId(user.getId()).size();
         int following = followerRepository.findByFollowerId(user.getId()).size();
 
-        return UserResponse.builder()
-                .id(user.getId())
-                .username(user.getUsername())
-                .displayName(user.getDisplayName())
-                .bio(user.getBio())
-                .role(user.getRole())
-                .createdAt(user.getCreatedAt())
-                .followersCount(followers)
-                .followingCount(following)
-                .build();
+        return new UserResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getDisplayName(),
+                user.getBio(),
+                user.getRole(),
+                user.getCreatedAt(),
+                followers,
+                following
+        );
     }
 }

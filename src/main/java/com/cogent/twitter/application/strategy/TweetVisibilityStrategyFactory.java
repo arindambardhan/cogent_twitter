@@ -7,13 +7,6 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Resolves the correct {@link TweetVisibilityStrategy} for a given
- * {@link Visibility} type and evaluates it.
- *
- * Concrete strategies are expressed as lambdas here for brevity.
- * They can be extracted into separate classes as the business logic grows.
- */
 @Component
 public class TweetVisibilityStrategyFactory {
 

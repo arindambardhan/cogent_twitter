@@ -1,8 +1,5 @@
 package com.cogent.twitter.application.dto.response;
 
-import lombok.Builder;
-import lombok.Data;
-
 /**
  * Uniform envelope for every REST response.
  *
@@ -13,34 +10,25 @@ import lombok.Data;
  *   "data": { ... }
  * }
  * </pre>
+ *
+ * Static factory methods keep call-sites concise while the record itself
+ * remains a plain immutable data carrier.
  */
-@Data
-@Builder
-public class ApiResponse<T> {
-
-    private boolean success;
-    private String  message;
-    private T       data;
+public record ApiResponse<T>(
+        boolean success,
+        String  message,
+        T       data
+) {
 
     public static <T> ApiResponse<T> success(T data) {
-        return ApiResponse.<T>builder()
-                .success(true)
-                .data(data)
-                .build();
+        return new ApiResponse<>(true, null, data);
     }
 
     public static <T> ApiResponse<T> success(String message, T data) {
-        return ApiResponse.<T>builder()
-                .success(true)
-                .message(message)
-                .data(data)
-                .build();
+        return new ApiResponse<>(true, message, data);
     }
 
     public static <T> ApiResponse<T> error(String message) {
-        return ApiResponse.<T>builder()
-                .success(false)
-                .message(message)
-                .build();
+        return new ApiResponse<>(false, message, null);
     }
 }

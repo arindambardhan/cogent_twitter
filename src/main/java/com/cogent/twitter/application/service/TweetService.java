@@ -3,6 +3,7 @@ package com.cogent.twitter.application.service;
 import com.cogent.twitter.application.dto.request.TweetRequest;
 import com.cogent.twitter.application.dto.response.PagedResponse;
 import com.cogent.twitter.application.dto.response.TweetResponse;
+import com.cogent.twitter.application.dto.response.ResponseCode;
 import com.cogent.twitter.application.strategy.TweetVisibilityStrategyFactory;
 import com.cogent.twitter.domain.factory.TweetFactory;
 import com.cogent.twitter.domain.model.Follower;
@@ -20,40 +21,22 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Handles tweet creation and retrieval with visibility gatekeeping.
- *
- * Facade over TweetRepository, FollowerRepository, and the Strategy layer.
- */
 @Service
 @RequiredArgsConstructor
 public class TweetService {
 
-    private final TweetRepository                tweetRepository;
-    private final UserRepository                 userRepository;
-    private final FollowerRepository             followerRepository;
+    private final TweetRepository tweetRepository;
+    private final UserRepository userRepository;
+    private final FollowerRepository followerRepository;
     private final TweetVisibilityStrategyFactory visibilityFactory;
 
-    // -------------------------------------------------------------------------
-    // Write
-    // -------------------------------------------------------------------------
-
-    public TweetResponse post(String authorUsername, TweetRequest request) {
+    public ResponseCode post(String authorUsername, TweetRequest request) {
         User author = loadUser(authorUsername);
-        Tweet tweet = TweetFactory.create(author.getId(), request.getContent(), request.getVisibility());
+        Tweet tweet = TweetFactory.create(author.getId(), request.content(), request.visibility());
         tweetRepository.save(tweet);
-        return toResponse(tweet, author);
+        return ResponseCode.of("TWEET_POSTED");
     }
 
-    // -------------------------------------------------------------------------
-    // Read — Feed (paginated, visibility-gated)
-    // -------------------------------------------------------------------------
-
-    /**
-     * Returns tweets from users the viewer follows, plus their own tweets.
-     * Visibility rules are evaluated per-tweet via the Strategy pattern.
-     * All sorting and pagination is done in-memory (acceptable for MVP scale).
-     */
     public PagedResponse<TweetResponse> getFeed(String viewerUsername, int page, int size) {
         User viewer = loadUser(viewerUsername);
 
@@ -68,21 +51,13 @@ public class TweetService {
                 .sorted(Comparator.comparing(Tweet::getCreatedAt).reversed())
                 .toList();
 
-        return paginate(visibleTweets, page, size, viewer);
+        return paginate(visibleTweets, page, size);
     }
 
-    // -------------------------------------------------------------------------
-    // Read — User's tweets (public view)
-    // -------------------------------------------------------------------------
-
-    /**
-     * Returns tweets for a specific author visible to the requesting viewer.
-     * Supports pagination.
-     */
     public PagedResponse<TweetResponse> getUserTweets(String targetUsername,
-                                                       String viewerUsername,
-                                                       int page,
-                                                       int size) {
+                                                      String viewerUsername,
+                                                      int page,
+                                                      int size) {
         User target = loadUser(targetUsername);
         User viewer = loadUser(viewerUsername);
 
@@ -96,12 +71,8 @@ public class TweetService {
                 .sorted(Comparator.comparing(Tweet::getCreatedAt).reversed())
                 .toList();
 
-        return paginate(visibleTweets, page, size, target);
+        return paginate(visibleTweets, page, size);
     }
-
-    // -------------------------------------------------------------------------
-    // Admin — all tweets, no visibility gatekeeping
-    // -------------------------------------------------------------------------
 
     public PagedResponse<TweetResponse> getAllTweets(int page, int size) {
         List<Tweet> all = tweetRepository.findAll().stream()
@@ -109,63 +80,55 @@ public class TweetService {
                 .toList();
 
         int start = page * size;
-        int end   = Math.min(start + size, all.size());
+        int end = Math.min(start + size, all.size());
         List<Tweet> slice = (start >= all.size()) ? List.of() : all.subList(start, end);
 
         List<TweetResponse> content = slice.stream()
                 .map(t -> toResponse(t, loadUserById(t.getAuthorId())))
                 .toList();
 
-        return PagedResponse.<TweetResponse>builder()
-                .content(content)
-                .page(page)
-                .size(size)
-                .totalElements(all.size())
-                .totalPages((int) Math.ceil((double) all.size() / size))
-                .last(end >= all.size())
-                .build();
+        return new PagedResponse<>(
+                content,
+                page,
+                size,
+                all.size(),
+                (int) Math.ceil((double) all.size() / size),
+                end >= all.size()
+        );
     }
 
-    // -------------------------------------------------------------------------
-    // Helpers
-    // -------------------------------------------------------------------------
-
-    /** A tweet is relevant if it belongs to the viewer or someone they follow. */
     private boolean isRelevant(Tweet tweet, String viewerId, Set<String> followingIds) {
         return tweet.getAuthorId().equals(viewerId) || followingIds.contains(tweet.getAuthorId());
     }
 
-    private PagedResponse<TweetResponse> paginate(List<Tweet> tweets,
-                                                    int page,
-                                                    int size,
-                                                    User authorHint) {
+    private PagedResponse<TweetResponse> paginate(List<Tweet> tweets, int page, int size) {
         int start = page * size;
-        int end   = Math.min(start + size, tweets.size());
+        int end = Math.min(start + size, tweets.size());
         List<Tweet> slice = (start >= tweets.size()) ? List.of() : tweets.subList(start, end);
 
         List<TweetResponse> content = slice.stream()
                 .map(t -> toResponse(t, loadUserById(t.getAuthorId())))
                 .toList();
 
-        return PagedResponse.<TweetResponse>builder()
-                .content(content)
-                .page(page)
-                .size(size)
-                .totalElements(tweets.size())
-                .totalPages((int) Math.ceil((double) tweets.size() / size))
-                .last(end >= tweets.size())
-                .build();
+        return new PagedResponse<>(
+                content,
+                page,
+                size,
+                tweets.size(),
+                (int) Math.ceil((double) tweets.size() / size),
+                end >= tweets.size()
+        );
     }
 
     private TweetResponse toResponse(Tweet tweet, User author) {
-        return TweetResponse.builder()
-                .id(tweet.getId())
-                .authorUsername(author.getUsername())
-                .authorDisplayName(author.getDisplayName())
-                .content(tweet.getContent())
-                .visibility(tweet.getVisibility())
-                .createdAt(tweet.getCreatedAt())
-                .build();
+        return new TweetResponse(
+                tweet.getId(),
+                author.getUsername(),
+                author.getDisplayName(),
+                tweet.getContent(),
+                tweet.getVisibility(),
+                tweet.getCreatedAt()
+        );
     }
 
     private User loadUser(String username) {

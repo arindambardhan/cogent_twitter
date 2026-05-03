@@ -15,7 +15,7 @@ import java.util.Date;
 
 /**
  * Generates and validates JSON Web Tokens.
- *
+ * <p>
  * Token claims:
  *   sub   → username
  *   role  → USER | ADMIN

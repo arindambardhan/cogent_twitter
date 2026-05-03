@@ -2,18 +2,15 @@ package com.cogent.twitter.domain.factory;
 
 import com.cogent.twitter.domain.model.Role;
 import com.cogent.twitter.domain.model.User;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * Factory Pattern — centralises the construction of User aggregates,
- * ensuring every instance gets a UUID and a timestamp automatically.
- */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class UserFactory {
-
-    private UserFactory() { /* static utility, no instantiation */ }
 
     public static User createRegularUser(String username,
                                          String email,

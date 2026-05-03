@@ -14,17 +14,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Spring Security configuration.
- *
- * RBAC rules (coarse-grained, path-level):
- *   /api/auth/**        → public (registration + login)
- *   /api/admin/**       → ADMIN only
- *   everything else     → authenticated (USER or ADMIN)
- *
- * Fine-grained RBAC is applied per-method via @PreAuthorize (enabled by
- * @EnableMethodSecurity) in individual controllers.
- */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity

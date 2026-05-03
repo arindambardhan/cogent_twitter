@@ -1,8 +1,5 @@
 package com.cogent.twitter.application.dto.response;
 
-import lombok.Builder;
-import lombok.Data;
-
 import java.util.List;
 
 /**
@@ -10,13 +7,11 @@ import java.util.List;
  *
  * @param <T> the element type in the page
  */
-@Data
-@Builder
-public class PagedResponse<T> {
-    private List<T> content;
-    private int     page;
-    private int     size;
-    private long    totalElements;
-    private int     totalPages;
-    private boolean last;
-}
+public record PagedResponse<T>(
+        List<T> content,
+        int     page,
+        int     size,
+        long    totalElements,
+        int     totalPages,
+        boolean last
+) {}
