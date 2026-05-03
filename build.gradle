@@ -1,0 +1,50 @@
+plugins {
+    id 'org.springframework.boot' version '3.3.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+    id 'java'
+}
+
+group = 'com.cogent'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot starters
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Apache POI — Excel read/write
+    implementation 'org.apache.poi:poi-ooxml:5.2.5'
+
+    // JWT (JJWT 0.12.x API)
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+    runtimeOnly  'io.jsonwebtoken:jjwt-impl:0.12.3'
+    runtimeOnly  'io.jsonwebtoken:jjwt-jackson:0.12.3'
+
+    // Lombok — boilerplate reduction (Builder, Data, etc.)
+    compileOnly         'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // Test
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
